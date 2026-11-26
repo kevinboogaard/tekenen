@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 23; // keep in sync with the ?v= in index.html
+  const VERSION = 24; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -38,6 +38,7 @@
     triangle: 'Driehoek', rtriangle: 'Rechthoekige driehoek', diamond: 'Ruit', pentagon: 'Vijfhoek',
     hexagon: 'Zeshoek', star: 'Ster', heart: 'Hart', arrow: 'Pijl',
     plus: 'Plus', bolt: 'Bliksem', cloud: 'Wolk', bubble: 'Tekstballon',
+    cube: 'Kubus (3D)',
   };
   const SHAPES = Object.keys(SHAPE_NAMES);
   const SHAPE_SHORTCUTS = { line: 'L', rect: 'R', round: 'A', ellipse: 'O' };
@@ -1639,18 +1640,27 @@
     bubble: [[0.16, 0], [0.84, 0], [0.94, 0, 1, 0.07, 1, 0.17], [1, 0.57], [1, 0.67, 0.94, 0.74, 0.84, 0.74],
       [0.48, 0.74], [0.2, 1], [0.27, 0.74], [0.16, 0.74], [0.06, 0.74, 0, 0.67, 0, 0.57], [0, 0.17],
       [0, 0.07, 0.06, 0, 0.16, 0]],
+    // a solid cube: the three faces you can see, each closed, so each can be filled on its own
+    cube: [
+      [[0, 0.27], [0.73, 0.27], [0.73, 1], [0, 1]], // front
+      [[0, 0.27], [0.27, 0], [1, 0], [0.73, 0.27]], // top
+      [[0.73, 0.27], [1, 0], [1, 0.73], [0.73, 1]], // side
+    ],
   };
   // (x1,y1) is where the drag started: dragging the other way round mirrors the shape,
   // so an arrow can point left and a triangle can stand on its tip.
   function shapePath(path, sh, x1, y1, x2, y2) {
     const X = (u) => x1 + u * (x2 - x1), Y = (v) => y1 + v * (y2 - y1);
-    const [start, ...pieces] = OUTLINES[sh];
-    path.moveTo(X(start[0]), Y(start[1]));
-    for (const p of pieces) {
-      if (p.length === 2) path.lineTo(X(p[0]), Y(p[1]));
-      else path.bezierCurveTo(X(p[0]), Y(p[1]), X(p[2]), Y(p[3]), X(p[4]), Y(p[5]));
+    // most shapes are one outline; a solid like the cube is a list of outlines (its faces)
+    const outlines = Array.isArray(OUTLINES[sh][0][0]) ? OUTLINES[sh] : [OUTLINES[sh]];
+    for (const [start, ...pieces] of outlines) {
+      path.moveTo(X(start[0]), Y(start[1]));
+      for (const p of pieces) {
+        if (p.length === 2) path.lineTo(X(p[0]), Y(p[1]));
+        else path.bezierCurveTo(X(p[0]), Y(p[1]), X(p[2]), Y(p[3]), X(p[4]), Y(p[5]));
+      }
+      path.closePath();
     }
-    path.closePath();
   }
   // the little picture of a shape for its button, made from the same outline that gets drawn
   function shapeIcon(sh) {
