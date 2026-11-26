@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 21; // keep in sync with the ?v= in index.html
+  const VERSION = 22; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -32,7 +32,7 @@
   const PALETTE = ['#000000', '#4a4a4a', '#9e9e9e', '#ffffff', '#e53935', '#ff7043', '#ffb300', '#fdd835', '#43a047', '#1b5e20',
     '#4fc3f7', '#1e88e5', '#283593', '#8e24aa', '#f06292', '#ffcdd2', '#795548', '#d7a86e', '#ffe0b2', '#26a69a'];
   const SIZES = [4, 10, 20, 36];
-  const SHAPES = ['line', 'rect', 'ellipse'];
+  const SHAPES = ['line', 'rect', 'round', 'ellipse']; // round = rectangle with rounded corners
   const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈'];
   const newStats = () => ({ fastest: 0, guesses: 0, wrong: 0, close: 0, likes: 0, dislikes: 0, reactions: 0, allGuessed: 0, unguessed: 0 });
   const MAX_WORDS_PER_PLAYER = 500;
@@ -1591,8 +1591,20 @@
     ctx.beginPath();
     if (it.sh === 'line') { ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); }
     else if (it.sh === 'rect') ctx.rect(Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.abs(it.x2 - it.x1), Math.abs(it.y2 - it.y1));
+    else if (it.sh === 'round') roundedRect(ctx, Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.abs(it.x2 - it.x1), Math.abs(it.y2 - it.y1));
     else if (it.sh === 'ellipse') ctx.ellipse((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2, Math.abs(it.x2 - it.x1) / 2, Math.abs(it.y2 - it.y1) / 2, 0, 0, Math.PI * 2);
     ctx.stroke();
+  }
+  // A rectangle with nicely rounded corners: the rounding grows with the shorter side, so small
+  // and large ones look alike. Built with arcTo, which every browser has.
+  function roundedRect(ctx, x, y, w, h) {
+    const r = Math.min(w, h) * 0.35;
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
   }
 
   function hexToRgb(h) {
@@ -2697,7 +2709,7 @@
     $('#chat-input').addEventListener('input', updateGuessCount);
 
     // keyboard: shortcuts for the drawer; typing anywhere focuses the chat for guessers
-    const TOOL_KEYS = { b: 'pen', p: 'pen', e: 'eraser', f: 'fill', l: 'line', r: 'rect', o: 'ellipse', i: 'picker', s: 'select' };
+    const TOOL_KEYS = { b: 'pen', p: 'pen', e: 'eraser', f: 'fill', l: 'line', r: 'rect', o: 'ellipse', i: 'picker', s: 'select', a: 'round' };
     $('#btn-copy-sel').addEventListener('click', () => Board.copySelection());
     $('#btn-paste').addEventListener('click', () => { if (!Board.cancelPaste()) Board.startPaste(); });
     $$('.tool[data-transform]').forEach((b) => b.addEventListener('click', () => Board.transform(b.dataset.transform)));
