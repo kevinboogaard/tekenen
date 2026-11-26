@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 22; // keep in sync with the ?v= in index.html
+  const VERSION = 23; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -32,7 +32,15 @@
   const PALETTE = ['#000000', '#4a4a4a', '#9e9e9e', '#ffffff', '#e53935', '#ff7043', '#ffb300', '#fdd835', '#43a047', '#1b5e20',
     '#4fc3f7', '#1e88e5', '#283593', '#8e24aa', '#f06292', '#ffcdd2', '#795548', '#d7a86e', '#ffe0b2', '#26a69a'];
   const SIZES = [4, 10, 20, 36];
-  const SHAPES = ['line', 'rect', 'round', 'ellipse']; // round = rectangle with rounded corners
+  // in the order of the shape menu
+  const SHAPE_NAMES = {
+    line: 'Lijn', rect: 'Rechthoek', round: 'Afgeronde rechthoek', ellipse: 'Ellips',
+    triangle: 'Driehoek', rtriangle: 'Rechthoekige driehoek', diamond: 'Ruit', pentagon: 'Vijfhoek',
+    hexagon: 'Zeshoek', star: 'Ster', heart: 'Hart', arrow: 'Pijl',
+    plus: 'Plus', bolt: 'Bliksem', cloud: 'Wolk', bubble: 'Tekstballon',
+  };
+  const SHAPES = Object.keys(SHAPE_NAMES);
+  const SHAPE_SHORTCUTS = { line: 'L', rect: 'R', round: 'A', ellipse: 'O' };
   const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈'];
   const newStats = () => ({ fastest: 0, guesses: 0, wrong: 0, close: 0, likes: 0, dislikes: 0, reactions: 0, allGuessed: 0, unguessed: 0 });
   const MAX_WORDS_PER_PLAYER = 500;
@@ -826,6 +834,7 @@
     color: '#000000',
     size: SIZES[1],
     tool: 'pen',
+    lastShape: 'rect', // shown on the shape button
     drawing: null, // current stroke id while pointer is down
     shapeStart: null,
     pending: [],
@@ -861,6 +870,7 @@
       this.pasting = null;
       this.pending = [];
       this.tool = 'pen'; // every turn starts with the pen, not a leftover fill bucket
+      closeShapeMenu();
       paintToolbar();
       this.drawOverlay();
       this.clearCanvas();
@@ -1593,7 +1603,76 @@
     else if (it.sh === 'rect') ctx.rect(Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.abs(it.x2 - it.x1), Math.abs(it.y2 - it.y1));
     else if (it.sh === 'round') roundedRect(ctx, Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.abs(it.x2 - it.x1), Math.abs(it.y2 - it.y1));
     else if (it.sh === 'ellipse') ctx.ellipse((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2, Math.abs(it.x2 - it.x1) / 2, Math.abs(it.y2 - it.y1) / 2, 0, 0, Math.PI * 2);
+    else if (OUTLINES[it.sh]) shapePath(ctx, it.sh, it.x1, it.y1, it.x2, it.y2);
     ctx.stroke();
+  }
+  // ---- the other shapes, each described inside a square from (0,0) to (1,1). The first entry is
+  // the start; after that [x,y] is a straight piece and [c1x,c1y,c2x,c2y,x,y] a curved one.
+  // stretches the points so the shape fills the whole square
+  function fitted(points) {
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return points.map(([x, y]) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)]);
+  }
+  // `n` points around a circle, starting at the top; the radii take turns (that makes a star)
+  const ring = (n, radii) => fitted(Array.from({ length: n }, (_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [Math.cos(a) * radii[i % radii.length], Math.sin(a) * radii[i % radii.length]];
+  }));
+  const OUTLINES = {
+    triangle: [[0.5, 0], [1, 1], [0, 1]],
+    rtriangle: [[0, 0], [1, 1], [0, 1]],
+    diamond: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]],
+    pentagon: ring(5, [1]),
+    hexagon: [[0.25, 0], [0.75, 0], [1, 0.5], [0.75, 1], [0.25, 1], [0, 0.5]],
+    star: ring(10, [1, 0.43]),
+    heart: [[0.5, 0.25],
+      [0.5, 0.1, 0.38, 0, 0.25, 0], [0.1, 0, 0, 0.13, 0, 0.31], [0, 0.6, 0.3, 0.76, 0.5, 1],
+      [0.7, 0.76, 1, 0.6, 1, 0.31], [1, 0.13, 0.9, 0, 0.75, 0], [0.62, 0, 0.5, 0.1, 0.5, 0.25]],
+    arrow: [[0, 0.3], [0.58, 0.3], [0.58, 0], [1, 0.5], [0.58, 1], [0.58, 0.7], [0, 0.7]],
+    plus: [[0.33, 0], [0.67, 0], [0.67, 0.33], [1, 0.33], [1, 0.67], [0.67, 0.67], [0.67, 1], [0.33, 1],
+      [0.33, 0.67], [0, 0.67], [0, 0.33], [0.33, 0.33]],
+    bolt: [[0.4, 0], [0.82, 0], [0.58, 0.36], [0.86, 0.36], [0.22, 1], [0.42, 0.56], [0.14, 0.56]],
+    cloud: [[0.22, 0.86],
+      [0.03, 0.88, -0.04, 0.55, 0.15, 0.48], [0.1, 0.22, 0.33, 0.12, 0.43, 0.27], [0.5, -0.02, 0.8, 0.02, 0.77, 0.31],
+      [0.98, 0.24, 1.07, 0.56, 0.86, 0.63], [1.0, 0.88, 0.76, 1.0, 0.64, 0.86], [0.56, 1.04, 0.3, 1.03, 0.22, 0.86]],
+    bubble: [[0.16, 0], [0.84, 0], [0.94, 0, 1, 0.07, 1, 0.17], [1, 0.57], [1, 0.67, 0.94, 0.74, 0.84, 0.74],
+      [0.48, 0.74], [0.2, 1], [0.27, 0.74], [0.16, 0.74], [0.06, 0.74, 0, 0.67, 0, 0.57], [0, 0.17],
+      [0, 0.07, 0.06, 0, 0.16, 0]],
+  };
+  // (x1,y1) is where the drag started: dragging the other way round mirrors the shape,
+  // so an arrow can point left and a triangle can stand on its tip.
+  function shapePath(path, sh, x1, y1, x2, y2) {
+    const X = (u) => x1 + u * (x2 - x1), Y = (v) => y1 + v * (y2 - y1);
+    const [start, ...pieces] = OUTLINES[sh];
+    path.moveTo(X(start[0]), Y(start[1]));
+    for (const p of pieces) {
+      if (p.length === 2) path.lineTo(X(p[0]), Y(p[1]));
+      else path.bezierCurveTo(X(p[0]), Y(p[1]), X(p[2]), Y(p[3]), X(p[4]), Y(p[5]));
+    }
+    path.closePath();
+  }
+  // the little picture of a shape for its button, made from the same outline that gets drawn
+  function shapeIcon(sh) {
+    const simple = {
+      line: '<path d="M4 20L20 4"/>',
+      rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+      round: '<rect x="4" y="5" width="16" height="14" rx="6"/>',
+      ellipse: '<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>',
+    };
+    let body = simple[sh];
+    if (!body) {
+      let d = '';
+      const f = (n) => Math.round(n * 100) / 100;
+      shapePath({
+        moveTo: (x, y) => (d += `M${f(x)} ${f(y)}`),
+        lineTo: (x, y) => (d += `L${f(x)} ${f(y)}`),
+        bezierCurveTo: (...a) => (d += `C${a.map(f).join(' ')}`),
+        closePath: () => (d += 'Z'),
+      }, sh, 3.5, 3.5, 20.5, 20.5);
+      body = `<path d="${d}" stroke-linejoin="round"/>`;
+    }
+    return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
   }
   // A rectangle with nicely rounded corners: the rounding grows with the shorter side, so small
   // and large ones look alike. Built with arcTo, which every browser has.
@@ -2378,6 +2457,27 @@
       b.addEventListener('click', () => { Board.size = s; if (Board.tool === 'fill' || Board.tool === 'picker') setTool('pen'); paintToolbar(); });
       sizes.appendChild(b);
     });
+    // the shape menu behind the one shape button
+    const menu = $('#shape-menu');
+    for (const sh of SHAPES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tool';
+      b.dataset.tool = sh;
+      b.title = SHAPE_NAMES[sh] + (SHAPE_SHORTCUTS[sh] ? ` (${SHAPE_SHORTCUTS[sh]})` : '');
+      b.setAttribute('aria-label', SHAPE_NAMES[sh]);
+      b.innerHTML = shapeIcon(sh);
+      b.addEventListener('click', closeShapeMenu);
+      menu.appendChild(b);
+    }
+    $('#btn-shapes').addEventListener('click', () => {
+      if (closeShapeMenu()) return;
+      if (!SHAPES.includes(Board.tool)) setTool(Board.lastShape); // ready to draw the last used one
+      openShapeMenu();
+    });
+    // a click anywhere else closes the menu (and still does what it normally does)
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('.shape-picker')) closeShapeMenu(); });
+
     $$('.tool[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
     $('#btn-undo').addEventListener('click', () => Board.undo());
     $('#btn-redo').addEventListener('click', () => Board.redo());
@@ -2397,6 +2497,35 @@
     paintToolbar();
     Board.drawOverlay();
   }
+  function openShapeMenu() {
+    const m = $('#shape-menu');
+    m.hidden = false;
+    m.style.left = '0px';
+    // keep the menu on screen when the button sits near the right edge (phones)
+    const over = m.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+    if (over > 0) m.style.left = -over + 'px';
+    $('#btn-shapes').setAttribute('aria-expanded', 'true');
+  }
+  // returns true when there was a menu to close
+  function closeShapeMenu() {
+    const m = $('#shape-menu');
+    if (m.hidden) return false;
+    m.hidden = true;
+    $('#btn-shapes').setAttribute('aria-expanded', 'false');
+    return true;
+  }
+  // the shape button shows the shape you are drawing, or the last one you used
+  function paintShapeButton() {
+    const drawing = SHAPES.includes(Board.tool);
+    if (drawing) Board.lastShape = Board.tool;
+    const b = $('#btn-shapes');
+    b.classList.toggle('active', drawing);
+    if (b.dataset.shape !== Board.lastShape) {
+      b.dataset.shape = Board.lastShape;
+      b.title = `Vormen (nu: ${SHAPE_NAMES[Board.lastShape]})`;
+      $('#shape-icon').innerHTML = shapeIcon(Board.lastShape);
+    }
+  }
   function paintSelectionButtons() {
     $('#btn-copy-sel').disabled = !Board.selection || Board.tool !== 'select';
     $('#btn-paste').disabled = !Board.clip;
@@ -2413,6 +2542,7 @@
     $$('.tool.size').forEach((b) => b.classList.toggle('active', +b.dataset.size === Board.size));
     $$('.tool[data-tool]').forEach((b) => b.classList.toggle('active', b.dataset.tool === Board.tool));
     $$('.tool.size .dot').forEach((d) => (d.style.background = Board.tool === 'eraser' ? '#bbb' : Board.color === '#ffffff' ? '#ddd' : Board.color));
+    paintShapeButton();
     paintCursor();
   }
 
@@ -2724,6 +2854,7 @@
         if ((e.ctrlKey || e.metaKey) && key === 'c') { if (Board.copySelection()) e.preventDefault(); return; }
         if ((e.ctrlKey || e.metaKey) && key === 'v') { if (Board.startPaste()) e.preventDefault(); return; }
         if (key === 'escape') {
+          if (closeShapeMenu()) return;
           if (!Board.cancelPaste() && Board.selection) { Board.selection = null; Board.drawOverlay(); }
           return;
         }

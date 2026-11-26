@@ -251,6 +251,16 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--turn); outl
 
 .tool:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
 
+/* one shape button with all shapes in a menu behind it */
+.shape-picker { position: relative; }
+.tool.shapes { display: flex; align-items: center; justify-content: center; gap: 3px; width: 60px; }
+.tool.shapes span { display: grid; }
+.tool.shapes .caret { font-size: .85rem; }
+.shape-menu { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 12; display: grid; grid-template-columns: repeat(4, 44px); gap: 6px; padding: 10px; background: var(--panel); border: 3px solid var(--line); border-radius: 14px; box-shadow: 5px 5px 0 var(--line); }
+.shape-menu[hidden] { display: none; }
+.shape-menu .tool { width: 44px; height: 44px; }
+.shape-menu .tool svg { width: 28px; height: 28px; stroke-width: 2; }
+
 /* word generator */
 .generator { margin-top: 18px; padding: 12px; border: 2.5px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); display: grid; gap: 8px; }
 .generator h2, .generator p { margin: 0; }
