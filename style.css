@@ -261,6 +261,22 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--turn); outl
 .shape-menu .tool { width: 44px; height: 44px; }
 .shape-menu .tool svg { width: 28px; height: 28px; stroke-width: 2; }
 
+/* the shortcut key in small letters under each icon (only where there is a keyboard and mouse) */
+@media (hover: hover) {
+  .toolbar .tool { height: 52px; align-content: center; justify-items: center; row-gap: 3px; }
+  .toolbar .tool[data-key]::after { content: attr(data-key); font-size: 11px; font-weight: 600; line-height: 1; color: var(--muted); }
+  .toolbar .tool.active[data-key]::after { color: var(--ink); }
+  .toolbar .tool.shapes { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 3px; }
+  .toolbar .tool.shapes::after { grid-column: 1 / -1; justify-self: center; }
+  .toolbar .shape-menu .tool { height: 52px; }
+  .toolbar .shape-menu .tool svg { width: 26px; height: 26px; }
+  .toolbar .tool .dot { max-width: 22px; max-height: 22px; } /* leave room for the number under the thickest pen */
+  /* punctuation is hard to see at the size of the letters */
+  .toolbar .tool[data-key=","]::after, .toolbar .tool[data-key="."]::after,
+  .toolbar .tool[data-key="+"]::after, .toolbar .tool[data-key="-"]::after { font-size: 18px; line-height: 11px; height: 11px; }
+  .toolbar .tool[data-key=","]::after, .toolbar .tool[data-key="."]::after { line-height: 5px; }
+}
+
 /* word generator */
 .generator { margin-top: 18px; padding: 12px; border: 2.5px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); display: grid; gap: 8px; }
 .generator h2, .generator p { margin: 0; }

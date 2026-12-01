@@ -27,7 +27,7 @@ woordmodus normaal/verborgen · max. spelers (2–16).
 ## Tekengereedschap
 20 kleuren + eigen kleur · 4 diktes · pen · gum · emmer · vormenmenu (lijn, rechthoek, afgeronde rechthoek, ellips, driehoeken, ruit, vijfhoek, zeshoek, ster, hart, pijl, plus, bliksem, wolk, tekstballon, 3D-kubus) ·
 pipet · selecteren, kopiëren en plakken · verplaatsen en schalen door te slepen (zoals in Paint) · draaien (vrij aan het gele bolletje, of 90° met de knoppen) · spiegelen · ongedaan maken · opnieuw · alles wissen.
-Sneltoetsen: B pen, E gum, F emmer, L lijn, R rechthoek, A afgeronde rechthoek, O ellips, I pipet, S selecteren, Ctrl+C / Ctrl+V, H/V spiegelen, , en . draaien, +/- grootte,
+Onder elk icoon staat de sneltoets (op een computer). Sneltoetsen: B pen, E gum, F emmer, L lijn, R rechthoek, A afgeronde rechthoek, O ellips, I pipet, S selecteren, Ctrl+C / Ctrl+V, H/V spiegelen, , en . draaien, +/- grootte,
 1–4 dikte, Ctrl+Z / Ctrl+Y.
 
 ## Spelers beheren

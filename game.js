@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 24; // keep in sync with the ?v= in index.html
+  const VERSION = 25; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -2454,10 +2454,11 @@
     }
     $('#color-input').addEventListener('input', (e) => setColor(e.target.value));
     const sizes = $('#sizes');
-    SIZES.forEach((s) => {
+    SIZES.forEach((s, i) => {
       const b = document.createElement('button');
       b.className = 'tool size';
       b.dataset.size = s;
+      b.dataset.key = i + 1; // shown under the button: the shortcut key
       b.title = `Dikte ${s}`;
       const dot = document.createElement('span');
       dot.className = 'dot';
@@ -2476,6 +2477,7 @@
       b.dataset.tool = sh;
       b.title = SHAPE_NAMES[sh] + (SHAPE_SHORTCUTS[sh] ? ` (${SHAPE_SHORTCUTS[sh]})` : '');
       b.setAttribute('aria-label', SHAPE_NAMES[sh]);
+      if (SHAPE_SHORTCUTS[sh]) b.dataset.key = SHAPE_SHORTCUTS[sh];
       b.innerHTML = shapeIcon(sh);
       b.addEventListener('click', closeShapeMenu);
       menu.appendChild(b);
@@ -2534,6 +2536,9 @@
       b.dataset.shape = Board.lastShape;
       b.title = `Vormen (nu: ${SHAPE_NAMES[Board.lastShape]})`;
       $('#shape-icon').innerHTML = shapeIcon(Board.lastShape);
+      // only some shapes have a shortcut key
+      if (SHAPE_SHORTCUTS[Board.lastShape]) b.dataset.key = SHAPE_SHORTCUTS[Board.lastShape];
+      else delete b.dataset.key;
     }
   }
   function paintSelectionButtons() {
