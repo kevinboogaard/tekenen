@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 25; // keep in sync with the ?v= in index.html
+  const VERSION = 26; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -42,7 +42,32 @@
   };
   const SHAPES = Object.keys(SHAPE_NAMES);
   const SHAPE_SHORTCUTS = { line: 'L', rect: 'R', round: 'A', ellipse: 'O' };
-  const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈'];
+  const SIDE_LOOK = ':zijblik:'; // our own drawn sticker, not a standard emoji
+  const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈', SIDE_LOOK];
+  // A cartoon figure sitting sideways at a table who turns to give you a look. `view` is the
+  // part of the drawing to show: all of it when floating, head and shoulders on the button.
+  const sideLookSvg = (view = '0 0 120 120') => `<svg class="sticker" viewBox="${view}" aria-hidden="true">
+    <path d="M17 62 Q14 62 15 70 L22 116 L29 116 L25 64 Z" fill="#3b3f46"/>
+    <path d="M28 98 H70 Q80 100 80 108 V118 H68 V111 H28 Z" fill="#2c2f36"/>
+    <path d="M44 48 C30 56 25 80 28 102 L66 102 C66 92 72 82 76 76 C74 62 68 52 58 48 Z" fill="#f28b82" stroke="#c9615c" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="47" y="38" width="12" height="13" rx="4" fill="#eeb894"/>
+    <path d="M80 86 H118 V92 H80 Z M108 92 H113 V118 H108 Z" fill="#d9b382" stroke="#a9844f" stroke-width="1.5"/>
+    <path d="M48 60 C46 74 48 84 58 84 L90 83" fill="none" stroke="#c9615c" stroke-width="15" stroke-linecap="round"/>
+    <path d="M48 60 C46 74 48 84 58 84 L90 83" fill="none" stroke="#f28b82" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="96" cy="83" rx="7" ry="4.5" fill="#f2c3a0" stroke="#c98f6c" stroke-width="1.5"/>
+    <g class="sl-head">
+      <circle cx="37" cy="27" r="9" fill="#d9b46a"/>
+      <ellipse cx="54" cy="29" rx="15" ry="17" fill="#f6c9a6" stroke="#c98f6c" stroke-width="1.5"/>
+      <path d="M39 32 C35 14 47 8 57 10 C68 11 72 19 70 29 C66 22 62 19 57 18 C51 22 45 22 42 25 Z" fill="#e8c880" stroke="#b8934a" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="41" cy="33" r="3" fill="#f2c3a0" stroke="#c98f6c" stroke-width="1"/>
+      <path d="M46 25 L53 24 M60 24 L66 25" stroke="#8a6a3c" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <ellipse cx="50" cy="30" rx="4" ry="2.6" fill="#fff"/><ellipse cx="63" cy="30" rx="3.6" ry="2.6" fill="#fff"/>
+      <g class="sl-eyes"><circle cx="51.6" cy="30.2" r="1.9" fill="#2b2b2b"/><circle cx="64.4" cy="30.2" r="1.9" fill="#2b2b2b"/></g>
+      <path d="M46 28.4 H54.5 M59.5 28.4 H67" stroke="#c98f6c" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M58 32 Q60 36 57 37" stroke="#c98f6c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M52 41.5 Q57 43 62 40.5" stroke="#b4524f" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>`;
   const newStats = () => ({ fastest: 0, guesses: 0, wrong: 0, close: 0, likes: 0, dislikes: 0, reactions: 0, allGuessed: 0, unguessed: 0 });
   const MAX_WORDS_PER_PLAYER = 500;
   const DEFAULT_SETTINGS = { rounds: 2, time: 80, choices: 3, hints: 3, mode: 'normal', max: 12 };
@@ -2360,7 +2385,8 @@
     if (!wrap || wrap.querySelectorAll('.float-react').length >= 40) return; // keep the drawing visible
     const el = document.createElement('div');
     el.className = 'float-react';
-    el.textContent = e;
+    if (e === SIDE_LOOK) el.innerHTML = sideLookSvg();
+    else el.textContent = e;
     el.style.left = 6 + Math.random() * 78 + '%';
     el.style.setProperty('--sway', (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 22) + 'px');
     const who = document.createElement('span');
@@ -2815,8 +2841,14 @@
     // live reactions
     for (const e of REACTIONS) {
       const b = document.createElement('button');
-      b.textContent = e;
-      b.title = 'Reageer met ' + e;
+      if (e === SIDE_LOOK) {
+        b.innerHTML = sideLookSvg('26 4 56 56');
+        b.title = 'Reageer met de zijblik';
+        b.setAttribute('aria-label', 'Zijblik');
+      } else {
+        b.textContent = e;
+        b.title = 'Reageer met ' + e;
+      }
       b.addEventListener('click', () => Client.send({ t: 'react', e }));
       $('#reactions').appendChild(b);
     }

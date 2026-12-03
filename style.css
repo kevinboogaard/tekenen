@@ -307,6 +307,15 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--turn); outl
   @keyframes float-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 }
 
+/* the side-look sticker */
+.reactions button .sticker { display: block; width: 32px; height: 32px; margin: 0 auto; }
+.float-react .sticker { width: 112px; height: 112px; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
+.float-react .sl-head { transform-origin: 54px 46px; animation: sl-turn 1.2s ease-in-out infinite; }
+.float-react .sl-eyes { animation: sl-look 1.2s ease-in-out infinite; }
+@keyframes sl-turn { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
+@keyframes sl-look { 0%, 35% { transform: translateX(-3px); } 60%, 100% { transform: translateX(0.6px); } }
+@media (prefers-reduced-motion: reduce) { .float-react .sl-head, .float-react .sl-eyes { animation: none; } }
+
 /* awards */
 .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; width: 100%; margin-bottom: 20px; text-align: left; }
 .award { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 2.5px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); min-width: 0; }
