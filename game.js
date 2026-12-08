@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 26; // keep in sync with the ?v= in index.html
+  const VERSION = 27; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -43,7 +43,7 @@
   const SHAPES = Object.keys(SHAPE_NAMES);
   const SHAPE_SHORTCUTS = { line: 'L', rect: 'R', round: 'A', ellipse: 'O' };
   const SIDE_LOOK = ':zijblik:'; // our own drawn sticker, not a standard emoji
-  const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈', SIDE_LOOK];
+  const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈', '🤏', SIDE_LOOK]; // 🤏 = 'net niet'
   // A cartoon figure sitting sideways at a table who turns to give you a look. `view` is the
   // part of the drawing to show: all of it when floating, head and shoulders on the button.
   const sideLookSvg = (view = '0 0 120 120') => `<svg class="sticker" viewBox="${view}" aria-hidden="true">

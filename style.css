@@ -308,7 +308,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--turn); outl
 }
 
 /* the side-look sticker */
-.reactions button .sticker { display: block; width: 32px; height: 32px; margin: 0 auto; }
+.reactions button .sticker { display: block; width: 32px; max-width: 100%; height: 32px; margin: 0 auto; }
 .float-react .sticker { width: 112px; height: 112px; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
 .float-react .sl-head { transform-origin: 54px 46px; animation: sl-turn 1.2s ease-in-out infinite; }
 .float-react .sl-eyes { animation: sl-look 1.2s ease-in-out infinite; }
