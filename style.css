@@ -292,6 +292,10 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--turn); outl
 .reactions { display: none; gap: 4px; margin-top: 10px; }
 .reactions.show { display: flex; }
 .reactions button { flex: 1 1 0; min-width: 0; height: 40px; font-size: 1.25rem; padding: 0; cursor: pointer; background: var(--panel); border: 2.5px solid var(--line); border-radius: 10px; box-shadow: 2px 2px 0 var(--line); transition: transform .08s; }
+.react-more { display: none; flex-wrap: wrap; gap: 4px; margin-top: 8px; max-height: 148px; overflow-y: auto; padding: 6px; background: var(--panel); border: 2.5px solid var(--line); border-radius: 10px; }
+.react-more.show { display: flex; }
+.react-more button { width: 38px; height: 38px; font-size: 1.3rem; padding: 0; cursor: pointer; background: transparent; border: 0; border-radius: 8px; }
+.react-more button:hover { background: rgba(255, 255, 255, .12); transform: scale(1.15); }
 .reactions button:hover { transform: translateY(-2px); }
 .reactions button:active { transform: scale(.9); }
 .float-react { position: absolute; bottom: 4px; z-index: 5; display: grid; justify-items: center; pointer-events: none; font-size: 2.2rem; line-height: 1.1; animation: float-up 2.4s ease-out forwards; }

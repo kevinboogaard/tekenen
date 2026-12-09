@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 27; // keep in sync with the ?v= in index.html
+  const VERSION = 28; // keep in sync with the ?v= in index.html
   const PREFIX = 'tekenraad-nl-room-';
   // PeerJS's own defaults plus extra STUN servers, so more networks can connect directly.
   const PEER_OPTIONS = {
@@ -44,6 +44,10 @@
   const SHAPE_SHORTCUTS = { line: 'L', rect: 'R', round: 'A', ellipse: 'O' };
   const SIDE_LOOK = ':zijblik:'; // our own drawn sticker, not a standard emoji
   const REACTIONS = ['😂', '🔥', '🤔', '💀', '😍', '👏', '🤯', '🙈', '🤏', SIDE_LOOK]; // 🤏 = 'net niet'
+  // extra reactions behind the '+' button
+  const MORE_REACTIONS_RAW = ['😀','😃','😄','😁','😆','🥹','😅','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😌','🥰','😘','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🫢','🫣','🤫','🫡','🤐','🤨','😐','😑','😶','🫥','😏','😒','🙄','😬','😮‍💨','🤥','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','😵‍💫','🤠','🥳','🥸','😎','🤓','🧐','😕','🫤','😟','🙁','😮','😯','😲','😳','🥺','🥹','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','👻','👽','🤖','💩','😺','😸','😹','😻','😼','🙀','🙊','🙉','👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','✋','🖖','👋','🤝','🙏','💪','🫶','🙌','👀','🧠','💯','💥','💫','⭐','🌟','✨','⚡','🌈','☀️','🍀','🎉','🎊','🏆','🥇','🎯','💘','💖','💗','💙','💚','💛','🧡','💜','🖤','🤍','💔','❤️‍🔥','🍕','🍔','🍟','🍩','🍪','🍿','🍺','🥂','☕','🍌','🍉','🍓','🥑','🌶️','🐶','🐱','🐵','🦄','🐢','🐙','🦆','🐔','🚀','🛸','💣','🧨','🪄','🔔','📣','💸','🤡','🥶','🫠'];
+  const MORE_REACTIONS = [...new Set(MORE_REACTIONS_RAW)];
+  const ALL_REACTIONS = [...new Set([...REACTIONS, ...MORE_REACTIONS])];
   // A cartoon figure sitting sideways at a table who turns to give you a look. `view` is the
   // part of the drawing to show: all of it when floating, head and shoulders on the button.
   const sideLookSvg = (view = '0 0 120 120') => `<svg class="sticker" viewBox="${view}" aria-hidden="true">
@@ -556,7 +560,7 @@
     react(id, e) {
       const S = this.S;
       const p = this.p(id);
-      if ((S.phase !== 'drawing' && S.phase !== 'turnEnd') || !p || !REACTIONS.includes(e)) return;
+      if ((S.phase !== 'drawing' && S.phase !== 'turnEnd') || !p || !ALL_REACTIONS.includes(e)) return;
       const now = Date.now();
       if (p.lastReact && now - p.lastReact < 250) return;
       p.lastReact = now;
@@ -2110,7 +2114,9 @@
         mask.textContent = v.word || '';
       }
 
-      $('#reactions').classList.toggle('show', v.phase === 'drawing' || v.phase === 'turnEnd');
+      const reactOn = v.phase === 'drawing' || v.phase === 'turnEnd';
+      $('#reactions').classList.toggle('show', reactOn);
+      if (!reactOn) $('#react-more').classList.remove('show');
 
       // actions: rate, save, skip
       const canRate = !isDrawer && (v.phase === 'drawing' || v.phase === 'turnEnd');
@@ -2851,6 +2857,20 @@
       }
       b.addEventListener('click', () => Client.send({ t: 'react', e }));
       $('#reactions').appendChild(b);
+    }
+    const more = document.createElement('button');
+    more.textContent = '➕';
+    more.title = 'Meer reacties';
+    more.setAttribute('aria-label', 'Meer reacties');
+    more.addEventListener('click', () => $('#react-more').classList.toggle('show'));
+    $('#reactions').appendChild(more);
+    for (const e of MORE_REACTIONS) {
+      if (REACTIONS.includes(e)) continue;
+      const b = document.createElement('button');
+      b.textContent = e;
+      b.title = 'Reageer met ' + e;
+      b.addEventListener('click', () => Client.send({ t: 'react', e }));
+      $('#react-more').appendChild(b);
     }
 
     // replay
